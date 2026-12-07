@@ -1,0 +1,397 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account profile, preferences, and synced favorites for ApuraPet.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "language": {
+          "type": "string",
+          "enum": ["es-PE"]
+        },
+        "notifications": {
+          "type": "object"
+        },
+        "favoriteIds": {
+          "type": "array",
+          "description": "Bounded list of favorited catalog product IDs (max 50)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "email",
+        "phone",
+        "language",
+        "notifications",
+        "favoriteIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Pet": {
+      "title": "Pet",
+      "description": "Registered pet profile owned by an ApuraPet user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "species": {
+          "type": "string",
+          "enum": ["Perro", "Gato", "Otro"]
+        },
+        "breed": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "age": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "weight": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "photoDataUrl": {
+          "type": "string",
+          "maxLength": 140000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "species",
+        "breed",
+        "age",
+        "weight",
+        "photoDataUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Saved shipping address belonging to a user account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "apellidos": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "correo": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "celular": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 20
+        },
+        "departamento": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "provincia": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "distrito": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "direccion": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "interior": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "referencia": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "label",
+        "nombre",
+        "apellidos",
+        "correo",
+        "celular",
+        "departamento",
+        "provincia",
+        "distrito",
+        "direccion",
+        "interior",
+        "referencia",
+        "isDefault",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentMethodDemo": {
+      "title": "PaymentMethodDemo",
+      "description": "Demo-only payment method alias (never stores full card numbers or CVV).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["tarjeta", "yape", "plin"]
+        },
+        "brand": {
+          "type": "string",
+          "enum": ["Visa", "Mastercard", "Amex", "Yape", "Plin"]
+        },
+        "alias": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "last4": {
+          "type": "string",
+          "maxLength": 4,
+          "pattern": "^(\\d{4})?$"
+        },
+        "holderName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "brand",
+        "alias",
+        "last4",
+        "holderName",
+        "phone",
+        "isDefault",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderDemo": {
+      "title": "OrderDemo",
+      "description": "Simulated checkout order history entry linked to a user account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^AP-[0-9]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["en_preparacion", "en_camino", "entregado", "cancelado"]
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "shippingCost": {
+          "type": "number"
+        },
+        "shippingLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "shippingEta": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "total": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["tarjeta", "yape"]
+        },
+        "paymentMethodLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "receiptType": {
+          "type": "string",
+          "enum": ["boleta", "factura"]
+        },
+        "receiptLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "delivery": {
+          "type": "object"
+        },
+        "items": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "orderNumber",
+        "status",
+        "isDemo",
+        "subtotal",
+        "shippingCost",
+        "shippingLabel",
+        "shippingEta",
+        "total",
+        "paymentMethod",
+        "paymentMethodLabel",
+        "receiptType",
+        "receiptLabel",
+        "delivery",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account root document (profile, notification settings, favorites)."
+    },
+    "/users/{userId}/pets/{petId}": {
+      "schema": { "$ref": "#/entities/Pet" },
+      "description": "Private pet profiles belonging to the authenticated user."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/Address" },
+      "description": "Saved delivery addresses belonging to the authenticated user."
+    },
+    "/users/{userId}/paymentMethods/{methodId}": {
+      "schema": { "$ref": "#/entities/PaymentMethodDemo" },
+      "description": "Demo payment method aliases belonging to the authenticated user (no full card numbers or CVV)."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderDemo" },
+      "description": "Simulated checkout orders recorded while signed in."
+    }
+  }
+}

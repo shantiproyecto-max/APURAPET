@@ -1,0 +1,6 @@
+{
+  "name": "Apurapet",
+  "description": "Tienda oficial Apurapet: productos veterinarios, dermocosmética, suplementos, visor 3D interactivo y videotutoriales para el cuidado de perros y gatos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

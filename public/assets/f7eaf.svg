@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="97" height="67" viewBox="0 0 97 67" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 193">
+<mask id="stroke0_0_518" fill="white">
+<path d="M39 14C39 21.732 32.9558 28 25.5 28C18.0442 28 12 21.732 12 14C12 6.26801 18.0442 0 25.5 0C32.9558 0 39 6.26801 39 14Z"/>
+</mask>
+<ellipse id="Ellipse 4" cx="25.5" cy="14" rx="13.5" ry="14" stroke-width="8" stroke="black" mask="url(#stroke0_0_518)"/>
+<mask id="stroke1_0_518" fill="white">
+<path d="M25.6761 31C49.9449 30.9999 51 59 51 59H0C0 59 1.40721 31.0001 25.6761 31Z"/>
+</mask>
+<path id="Polygon 1" d="M25.6761 31C49.9449 30.9999 51 59 51 59H0C0 59 1.40721 31.0001 25.6761 31Z" stroke-width="8" stroke="black" mask="url(#stroke1_0_518)"/>
+</g>
+</svg>

@@ -1,0 +1,341 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVES ====================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasAccountDoc(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // ==================== VALIDATION BLUEPRINTS ====================
+    function isValidNotifications(n) {
+      return n is map &&
+        n.keys().hasAll(['promotions', 'recommendations', 'orderStatus', 'careReminders']) &&
+        n.keys().hasOnly(['promotions', 'recommendations', 'orderStatus', 'careReminders']) &&
+        n.promotions is bool &&
+        n.recommendations is bool &&
+        n.orderStatus is bool &&
+        n.careReminders is bool;
+    }
+
+    function isValidFavoriteIds(listVal) {
+      return listVal is list &&
+        listVal.size() <= 50 &&
+        (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 64));
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'fullName', 'email', 'phone', 'language',
+          'notifications', 'favoriteIds', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'phone', 'language',
+          'notifications', 'favoriteIds', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+        data.phone is string && data.phone.size() <= 24 &&
+        data.language is string && data.language == 'es-PE' &&
+        isValidNotifications(data.notifications) &&
+        isValidFavoriteIds(data.favoriteIds) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPhotoDataUrl(val) {
+      return val is string &&
+        val.size() <= 140000 &&
+        (val == '' || val.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
+    }
+
+    function isValidPet(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'species', 'breed', 'age', 'weight',
+          'photoDataUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'name', 'species', 'breed', 'age', 'weight',
+          'photoDataUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.species is string && (data.species == 'Perro' || data.species == 'Gato' || data.species == 'Otro') &&
+        data.breed is string && data.breed.size() <= 60 &&
+        data.age is string && data.age.size() >= 1 && data.age.size() <= 40 &&
+        data.weight is string && data.weight.size() <= 30 &&
+        isValidPhotoDataUrl(data.photoDataUrl) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAddress(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'label', 'nombre', 'apellidos', 'correo', 'celular',
+          'departamento', 'provincia', 'distrito', 'direccion', 'interior',
+          'referencia', 'isDefault', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'label', 'nombre', 'apellidos', 'correo', 'celular',
+          'departamento', 'provincia', 'distrito', 'direccion', 'interior',
+          'referencia', 'isDefault', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 40 &&
+        data.nombre is string && data.nombre.size() >= 1 && data.nombre.size() <= 80 &&
+        data.apellidos is string && data.apellidos.size() >= 1 && data.apellidos.size() <= 80 &&
+        data.correo is string && data.correo.size() >= 3 && data.correo.size() <= 180 &&
+        data.celular is string && data.celular.size() >= 9 && data.celular.size() <= 20 &&
+        data.departamento is string && data.departamento.size() >= 1 && data.departamento.size() <= 60 &&
+        data.provincia is string && data.provincia.size() >= 1 && data.provincia.size() <= 60 &&
+        data.distrito is string && data.distrito.size() >= 1 && data.distrito.size() <= 60 &&
+        data.direccion is string && data.direccion.size() >= 3 && data.direccion.size() <= 180 &&
+        data.interior is string && data.interior.size() <= 80 &&
+        data.referencia is string && data.referencia.size() <= 160 &&
+        data.isDefault is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentMethod(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'kind', 'brand', 'alias', 'last4', 'holderName',
+          'phone', 'isDefault', 'isDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'kind', 'brand', 'alias', 'last4', 'holderName',
+          'phone', 'isDefault', 'isDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.kind is string && (data.kind == 'tarjeta' || data.kind == 'yape' || data.kind == 'plin') &&
+        data.brand is string && (data.brand == 'Visa' || data.brand == 'Mastercard' || data.brand == 'Amex' || data.brand == 'Yape' || data.brand == 'Plin') &&
+        data.alias is string && data.alias.size() >= 1 && data.alias.size() <= 50 &&
+        data.last4 is string && data.last4.size() <= 4 && data.last4.matches('^(\\d{4})?$') &&
+        data.holderName is string && data.holderName.size() <= 80 &&
+        data.phone is string && data.phone.size() <= 15 &&
+        data.isDefault is bool &&
+        data.isDemo is bool && data.isDemo == true &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrderDelivery(d) {
+      return d is map &&
+        d.keys().hasAll([
+          'nombre', 'apellidos', 'correo', 'celular',
+          'departamento', 'provincia', 'distrito', 'direccion', 'interior', 'referencia'
+        ]) &&
+        d.keys().hasOnly([
+          'nombre', 'apellidos', 'correo', 'celular',
+          'departamento', 'provincia', 'distrito', 'direccion', 'interior', 'referencia'
+        ]) &&
+        d.nombre is string && d.nombre.size() >= 1 && d.nombre.size() <= 80 &&
+        d.apellidos is string && d.apellidos.size() >= 1 && d.apellidos.size() <= 80 &&
+        d.correo is string && d.correo.size() >= 3 && d.correo.size() <= 180 &&
+        d.celular is string && d.celular.size() >= 6 && d.celular.size() <= 20 &&
+        d.departamento is string && d.departamento.size() >= 1 && d.departamento.size() <= 60 &&
+        d.provincia is string && d.provincia.size() >= 1 && d.provincia.size() <= 60 &&
+        d.distrito is string && d.distrito.size() >= 1 && d.distrito.size() <= 60 &&
+        d.direccion is string && d.direccion.size() >= 3 && d.direccion.size() <= 180 &&
+        d.interior is string && d.interior.size() <= 80 &&
+        d.referencia is string && d.referencia.size() <= 160;
+    }
+
+    function isValidOrder(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'orderNumber', 'status', 'isDemo', 'subtotal',
+          'shippingCost', 'shippingLabel', 'shippingEta', 'total',
+          'paymentMethod', 'paymentMethodLabel', 'receiptType', 'receiptLabel',
+          'delivery', 'items', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'orderNumber', 'status', 'isDemo', 'subtotal',
+          'shippingCost', 'shippingLabel', 'shippingEta', 'total',
+          'paymentMethod', 'paymentMethodLabel', 'receiptType', 'receiptLabel',
+          'delivery', 'items', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 32 && data.orderNumber.matches('^AP-[0-9]+$') &&
+        data.status is string && (data.status == 'en_preparacion' || data.status == 'en_camino' || data.status == 'entregado' || data.status == 'cancelado') &&
+        data.isDemo is bool && data.isDemo == true &&
+        data.subtotal is number && data.subtotal >= 0 &&
+        data.shippingCost is number && data.shippingCost >= 0 &&
+        data.shippingLabel is string && data.shippingLabel.size() >= 1 && data.shippingLabel.size() <= 80 &&
+        data.shippingEta is string && data.shippingEta.size() >= 1 && data.shippingEta.size() <= 80 &&
+        data.total is number && data.total >= 0 &&
+        data.paymentMethod is string && (data.paymentMethod == 'tarjeta' || data.paymentMethod == 'yape') &&
+        data.paymentMethodLabel is string && data.paymentMethodLabel.size() >= 1 && data.paymentMethodLabel.size() <= 80 &&
+        data.receiptType is string && (data.receiptType == 'boleta' || data.receiptType == 'factura') &&
+        data.receiptLabel is string && data.receiptLabel.size() >= 1 && data.receiptLabel.size() <= 40 &&
+        isValidOrderDelivery(data.delivery) &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 30 && data.items[0] is map &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ==================== COLLECTIONS ====================
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['favoriteIds', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'phone', 'language', 'notifications', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'phone', 'language', 'notifications', 'favoriteIds', 'updatedAt'])
+        );
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /pets/{petId} {
+        allow get: if isValidId(userId) && isValidId(petId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(petId) &&
+          isOwner(userId) &&
+          isValidPet(incoming(), userId) &&
+          hasAccountDoc(userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) &&
+          isValidId(petId) &&
+          isOwner(userId) &&
+          isValidPet(incoming(), userId) &&
+          hasAccountDoc(userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'species', 'breed', 'age', 'weight', 'photoDataUrl', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(petId) && isOwner(userId);
+      }
+
+      match /addresses/{addressId} {
+        allow get: if isValidId(userId) && isValidId(addressId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(addressId) &&
+          isOwner(userId) &&
+          isValidAddress(incoming(), userId) &&
+          hasAccountDoc(userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) &&
+          isValidId(addressId) &&
+          isOwner(userId) &&
+          isValidAddress(incoming(), userId) &&
+          hasAccountDoc(userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isDefault', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'label', 'nombre', 'apellidos', 'correo', 'celular',
+              'departamento', 'provincia', 'distrito', 'direccion', 'interior',
+              'referencia', 'isDefault', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(addressId) && isOwner(userId);
+      }
+
+      match /paymentMethods/{methodId} {
+        allow get: if isValidId(userId) && isValidId(methodId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(methodId) &&
+          isOwner(userId) &&
+          isValidPaymentMethod(incoming(), userId) &&
+          hasAccountDoc(userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) &&
+          isValidId(methodId) &&
+          isOwner(userId) &&
+          isValidPaymentMethod(incoming(), userId) &&
+          hasAccountDoc(userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().isDemo == existing().isDemo &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isDefault', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'kind', 'brand', 'alias', 'last4', 'holderName', 'phone', 'isDefault', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(methodId) && isOwner(userId);
+      }
+
+      match /orders/{orderId} {
+        allow get: if isValidId(userId) && isValidId(orderId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(orderId) &&
+          isOwner(userId) &&
+          isValidOrder(incoming(), userId) &&
+          hasAccountDoc(userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) &&
+          isValidId(orderId) &&
+          isOwner(userId) &&
+          isValidOrder(incoming(), userId) &&
+          hasAccountDoc(userId) &&
+          existing().status != 'entregado' &&
+          existing().status != 'cancelado' &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().orderNumber == existing().orderNumber &&
+          incoming().isDemo == existing().isDemo &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(orderId) && isOwner(userId);
+      }
+    }
+  }
+}
